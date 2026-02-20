@@ -286,6 +286,12 @@
   update();
   setInterval(update, 1000);
 
+  // Unregister any previously installed service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(r => r.unregister());
+    });
+  }
 </script>
 </body>
 </html>
