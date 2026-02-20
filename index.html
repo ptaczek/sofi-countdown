@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odpočet do 31. května</title>
+<meta name="theme-color" content="#0a0a0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Odpočet">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --accent: #ff5c35;
+    --accent2: #ffb347;
+    --text: #f0ede8;
+    --muted: #555;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Background glow orbs */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.15;
+    pointer-events: none;
+  }
+  body::before {
+    width: 600px; height: 600px;
+    background: var(--accent);
+    top: -200px; left: -200px;
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+  body::after {
+    width: 500px; height: 500px;
+    background: var(--accent2);
+    bottom: -200px; right: -200px;
+    animation: drift 10s ease-in-out infinite alternate-reverse;
+  }
+
+  @keyframes drift {
+    from { transform: translate(0, 0); }
+    to { transform: translate(60px, 40px); }
+  }
+
+  .container {
+    text-align: center;
+    z-index: 1;
+    padding: 2rem;
+  }
+
+  .label-top {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 0.85rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 10vw, 7rem);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--text) 40%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .countdown {
+    display: flex;
+    gap: clamp(1rem, 4vw, 3rem);
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 14vw, 10rem);
+    line-height: 1;
+    position: relative;
+    min-width: clamp(70px, 18vw, 160px);
+    text-align: center;
+    transition: transform 0.15s ease;
+  }
+
+  .number::after {
+    content: '';
+    position: absolute;
+    bottom: 6px;
+    left: 10%;
+    width: 80%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .number.tick {
+    transform: scale(1.05);
+    color: var(--accent);
+  }
+
+  .unit-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .sep {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 12vw, 8rem);
+    color: var(--accent);
+    opacity: 0.4;
+    line-height: 1;
+    margin-top: 0;
+    padding-bottom: 2rem;
+  }
+
+  .target-date {
+    margin-top: 2.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+
+  .progress-bar {
+    margin-top: 2rem;
+    width: min(500px, 90vw);
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 99px;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.2s forwards;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 1s linear;
+  }
+
+  .progress-text {
+    margin-top: 0.6rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.3s forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .sep { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="label-top">Odpočet do</div>
+  <div class="title">31. května 2026</div>
+
+  <div class="countdown">
+    <div class="unit">
+      <div class="number" id="days">00</div>
+      <div class="unit-label">Dny</div>
+    </div>
+    <div class="sep">:</div>
+    <div class="unit">
+      <div class="number" id="hours">00</div>
+      <div class="unit-label">Hodiny</div>
+    </div>
+    <div class="sep">:</div>
+    <div class="unit">
+      <div class="number" id="minutes">00</div>
+      <div class="unit-label">Minuty</div>
+    </div>
+    <div class="sep">:</div>
+    <div class="unit">
+      <div class="number" id="seconds">00</div>
+      <div class="unit-label">Sekundy</div>
+    </div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+  <div class="progress-text" id="progress-text"></div>
+
+  <div class="target-date">31. května 2026 · 20:00:00</div>
+</div>
+
+<script>
+  const target = new Date('2026-05-31T20:00:00');
+  // Year start reference for progress bar (Jan 1 2026)
+  const yearStart = new Date('2026-01-01T00:00:00');
+  const yearEnd = target;
+  const totalMs = yearEnd - yearStart;
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function tick(id, val) {
+    const el = document.getElementById(id);
+    const newVal = pad(val);
+    if (el.textContent !== newVal) {
+      el.textContent = newVal;
+      el.classList.add('tick');
+      setTimeout(() => el.classList.remove('tick'), 150);
+    }
+  }
+
+  function update() {
+    const now = new Date();
+    const diff = target - now;
+
+    if (diff <= 0) {
+      ['days','hours','minutes','seconds'].forEach(id => document.getElementById(id).textContent = '00');
+      document.getElementById('progress').style.width = '100%';
+      document.getElementById('progress-text').textContent = '🎉 Je to tady!';
+      return;
+    }
+
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+
+    tick('days', days);
+    tick('hours', hours);
+    tick('minutes', minutes);
+    tick('seconds', seconds);
+
+    // Progress from Jan 1 to May 31
+    const elapsed = now - yearStart;
+    const pct = Math.min(100, Math.max(0, (elapsed / totalMs) * 100));
+    document.getElementById('progress').style.width = pct.toFixed(2) + '%';
+    document.getElementById('progress-text').textContent = `Zbývá ${days} dní · ${pct.toFixed(1)}% uplynulo`;
+  }
+
+  update();
+  setInterval(update, 1000);
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
